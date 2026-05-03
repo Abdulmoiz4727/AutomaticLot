@@ -1,0 +1,7 @@
+"npm install -g expo-cli"
+"npm install @react-navigation/native-stack"
+"npm install -g expo-cli@latest"
+"Reinstall Dependencies: use this commands below"
+"npm cache clean --force"
+"Reinstall Dependencies: use below comamnds"
+"rm -rf node_modules npm install"

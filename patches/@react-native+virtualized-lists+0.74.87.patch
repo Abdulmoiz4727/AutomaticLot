@@ -1,0 +1,114 @@
+diff --git a/node_modules/@react-native/virtualized-lists/Lists/ChildListCollection.js b/node_modules/@react-native/virtualized-lists/Lists/ChildListCollection.js
+index 9c12031..17589ee 100644
+--- a/node_modules/@react-native/virtualized-lists/Lists/ChildListCollection.js
++++ b/node_modules/@react-native/virtualized-lists/Lists/ChildListCollection.js
+@@ -10,11 +10,11 @@
+ 
+ import invariant from 'invariant';
+ 
+-export default class ChildListCollection<TList> {
+-  _cellKeyToChildren: Map<string, Set<TList>> = new Map();
+-  _childrenToCellKey: Map<TList, string> = new Map();
++export default class ChildListCollection {
++  _cellKeyToChildren = new Map();
++  _childrenToCellKey = new Map();
+ 
+-  add(list: TList, cellKey: string): void {
++  add(list, cellKey) {
+     invariant(
+       !this._childrenToCellKey.has(list),
+       'Trying to add already present child list',
+@@ -27,7 +27,7 @@ export default class ChildListCollection<TList> {
+     this._childrenToCellKey.set(list, cellKey);
+   }
+ 
+-  remove(list: TList): void {
++  remove(list) {
+     const cellKey = this._childrenToCellKey.get(list);
+     invariant(cellKey != null, 'Trying to remove non-present child list');
+     this._childrenToCellKey.delete(list);
+@@ -41,7 +41,7 @@ export default class ChildListCollection<TList> {
+     }
+   }
+ 
+-  forEach(fn: TList => void): void {
++  forEach(fn) {
+     for (const listSet of this._cellKeyToChildren.values()) {
+       for (const list of listSet) {
+         fn(list);
+@@ -49,14 +49,14 @@ export default class ChildListCollection<TList> {
+     }
+   }
+ 
+-  forEachInCell(cellKey: string, fn: TList => void): void {
++  forEachInCell(cellKey, fn) {
+     const listSet = this._cellKeyToChildren.get(cellKey) ?? [];
+     for (const list of listSet) {
+       fn(list);
+     }
+   }
+ 
+-  anyInCell(cellKey: string, fn: TList => boolean): boolean {
++  anyInCell(cellKey, fn) {
+     const listSet = this._cellKeyToChildren.get(cellKey) ?? [];
+     for (const list of listSet) {
+       if (fn(list)) {
+@@ -66,7 +66,7 @@ export default class ChildListCollection<TList> {
+     return false;
+   }
+ 
+-  size(): number {
++  size() {
+     return this._childrenToCellKey.size;
+   }
+ }
+diff --git a/node_modules/@react-native/virtualized-lists/Lists/ListMetricsAggregator.js b/node_modules/@react-native/virtualized-lists/Lists/ListMetricsAggregator.js
+index a797239..87b983b 100644
+--- a/node_modules/@react-native/virtualized-lists/Lists/ListMetricsAggregator.js
++++ b/node_modules/@react-native/virtualized-lists/Lists/ListMetricsAggregator.js
+@@ -57,16 +57,35 @@ export type CellMetricProps = {
+  * Provides an interface to query information about the metrics of a list and its cells.
+  */
+ export default class ListMetricsAggregator {
+-  _averageCellLength = 0;
+-  _cellMetrics: Map<string, CellMetrics> = new Map();
+-  _contentLength: ?number;
+-  _highestMeasuredCellIndex = 0;
+-  _measuredCellsLength = 0;
+-  _measuredCellsCount = 0;
+-  _orientation: ListOrientation = {
+-    horizontal: false,
+-    rtl: false,
+-  };
++  constructor() {
++    this._averageCellLength = 0;
++    this._measuredCellsCount = 0;
++    this._measuredCellsLength = 0;
++    this._highestMeasuredCellIndex = 0;
++    this._cellMetrics = new Map();
++  }
++
++  recordCellLayout(index, length) {
++    this._cellMetrics.set(index, { length });
++    this._measuredCellsLength += length;
++    this._measuredCellsCount += 1;
++    this._averageCellLength = this._measuredCellsLength / this._measuredCellsCount;
++    this._highestMeasuredCellIndex = Math.max(this._highestMeasuredCellIndex, index);
++  }
++
++  getMetrics() {
++    return {
++      averageCellLength: this._averageCellLength,
++      cellMetrics: this._cellMetrics,
++      contentLength: 0,
++      highestMeasuredCellIndex: this._highestMeasuredCellIndex,
++      measuredCellsCount: this._measuredCellsCount,
++      measuredCellsLength: this._measuredCellsLength,
++      orientation: { horizontal: false, rtl: false },
++    };
++  }
++}
++
+ 
+   /**
+    * Notify the ListMetricsAggregator that a cell has been laid out.

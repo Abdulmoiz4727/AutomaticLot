@@ -1,0 +1,1 @@
+const { getDefaultConfig } = require("expo/metro-config"); const config = getDefaultConfig(__dirname); config.resolver.extraNodeModules = { "deprecated-react-native-prop-types": require.resolve("deprecated-react-native-prop-types"), }; module.exports = config;
